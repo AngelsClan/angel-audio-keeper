@@ -95,6 +95,12 @@ class AudioKeeperPanel(SettingsPanel):
         self.statusText = helper.addLabeledControl("Current &status (use Refresh status to update):", wx.TextCtrl,
                                                   style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 160))
         self.refreshStatus()
+        helper.addItem(wx.StaticText(self, label="Timed playback uses saved output settings. Apply or Stop ends the timer."))
+        self.timerChoice = helper.addLabeledControl("Temporary playback &duration:", wx.Choice,
+            choices=["30 seconds", "15 minutes", "60 minutes"])
+        self.timerChoice.SetSelection(0)
+        timerButton = helper.addItem(wx.Button(self, label="Start &temporary playback"))
+        timerButton.Bind(wx.EVT_BUTTON, self.onTemporary)
         for title, handler in (("Refresh s&tatus", self.onStatus),
                                ("&Copy diagnostic summary", self.onCopy),
                                ("Open log &folder", self.onLogs),
@@ -208,6 +214,11 @@ class AudioKeeperPanel(SettingsPanel):
     def onAbout(self, event):
         ui.browseableMessage(ABOUT_TEXT, title="About Angel Audio Keeper")
 
+    def onTemporary(self, event):
+        if _plugin:
+            _plugin.temporary((30, 900, 3600)[self.timerChoice.GetSelection()])
+            self.refreshStatus()
+
     def onStop(self, event):
         self.enableBox.SetValue(False)
         if _plugin:
@@ -242,6 +253,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         self.logger = None
         self.actions = []
         self.poll = None
+        self.temporaryTimer = None
+        self.timerToken = 0
+        self.timerEnd = 0
         self.nvda_output = ""
         if globalVars.appArgs.secure:
             return
@@ -282,7 +296,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         if not self.engine:
             return
         self.nvda_output = self.nvdaOutput()
-        self.engine.update(Settings.from_config(self.store.data, self.nvda_output))
+        data = self.store.data
+        if self.timerEnd > time.monotonic():
+            data = dict(data, enabled=True)
+        self.engine.update(Settings.from_config(data, self.nvda_output))
         self.startPoll()
 
     def startPoll(self):
@@ -320,20 +337,60 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             self.logger.exception("Unable to save add-on settings")
             ui.message("Audio Keeper could not save settings. Changes were not applied. Check its log.")
             return False
+        self.cancelTimer()
         self.applyConfig()
         return True
 
     def diagnostics(self):
         log_errors = "; ".join(getattr(handler, "last_error", "") for handler in self.logger.handlers
                                if getattr(handler, "last_error", ""))
-        return (f"NVDA: {versionInfo.version}\n" + summary(self.engine.snapshot())
+        remaining = max(0, int(self.timerEnd - time.monotonic() + .99))
+        return (f"Temporary playback seconds remaining: {remaining}\nNVDA: {versionInfo.version}\n" + summary(self.engine.snapshot())
                 + f"\nNVDA output setting: {self.nvda_output or 'default'}"
                 + f"\nSettings load error: {self.store.load_error or 'None'}\nLog folder: {self.log_dir}"
                 + f"\nLog write error: {log_errors or 'None'}"
                 + "\nChanges apply with Apply or OK. Independent noise plays on all channels exposed by each output in use."
                 + "\nNo speech or microphone recordings. Profile switches change only which output is followed.")
 
+    def cancelTimer(self):
+        self.timerToken += 1
+        self.timerEnd = 0
+        timer, self.temporaryTimer = self.temporaryTimer, None
+        if timer is not None:
+            timer.Stop()
+
+    def temporary(self, seconds):
+        if not self.engine or seconds not in (30, 900, 3600):
+            return
+        if self.store.data["enabled"]:
+            ui.message("Continuous playback is already enabled. Turn it off and apply first.")
+            return
+        self.cancelTimer()
+        token = self.timerToken
+        self.timerEnd = time.monotonic() + seconds
+        def expire():
+            if self.engine and token == self.timerToken:
+                self.cancelTimer()
+                self.applyConfig()
+                ui.message("Audio Keeper timer finished")
+        try:
+            self.temporaryTimer = wx.CallLater(seconds * 1000, expire)
+            self.applyConfig()
+            self.logger.info("Temporary playback requested seconds=%d", seconds)
+            ui.message("Audio Keeper preview for 30 seconds" if seconds == 30
+                       else "Audio Keeper timer started for %d minutes" % (seconds // 60))
+        except Exception as error:
+            self.cancelTimer()
+            self.applyConfig()
+            self.logger.error("Timer failed type=%s", type(error).__name__)
+            ui.message("Audio Keeper could not start the timer")
+
+    @script(description="Preview Audio Keeper for 30 seconds", gesture="kb:NVDA+alt+shift+p")
+    def script_preview(self, gesture):
+        self.temporary(30)
+
     def disable(self):
+        self.cancelTimer()
         self.store.data["enabled"] = False
         self.applyConfig()  # Emergency stop must work even if disk writes fail.
         try:
@@ -359,15 +416,17 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 if self.saveSettings(data):
                     ui.message("Audio Keeper enabled")
 
-    @script(description="Report Audio Keeper status")
+    @script(description="Report Audio Keeper status", gesture="kb:NVDA+alt+shift+k")
     def script_status(self, gesture):
         if self.engine:
             status = self.engine.snapshot()
-            ui.message("Audio Keeper: " + ". ".join(
+            remaining = max(0, int(self.timerEnd - time.monotonic() + .99))
+            ui.message("Audio Keeper: " + (f"{remaining} seconds left. " if remaining else "") + ". ".join(
                 str(status[key]) for key in ("state", "outputMode", "device", "outputNote", "lastError")
                 if status.get(key)))
 
     def terminate(self):
+        self.cancelTimer()
         global _plugin
         if _plugin is self:
             _plugin = None

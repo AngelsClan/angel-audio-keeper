@@ -1,17 +1,19 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Angel Audio Keeper help</title></head><body>
-<h1>Angel Audio Keeper 0.2.0</h1>
+<h1>Angel Audio Keeper 0.3.0</h1>
 <p>Audio Keeper plays very quiet sound while NVDA runs. It may reduce delay or clipped speech caused by a sleeping sound device. Fresh installs start disabled. It does not repair sound drivers or Windows enhancements.</p>
 <h2>Start</h2>
 <ol><li>Open NVDA menu, Preferences, Settings, Audio Keeper.</li><li>Choose Follow NVDA's configured output, Follow Windows default, One selected output, Several selected outputs, or All active outputs (up to 16).</li><li>Leave Noise volume at 5 to begin. Check Enable continuous audio and choose Apply or OK. Use Refresh status to check playback.</li></ol>
 <p>Press <strong>NVDA+Shift+F12</strong> or choose <strong>Stop audio now</strong> to stop and save the disabled state. Cancel in the settings dialog does not undo an emergency stop. The shortcut can be changed in Input Gestures.</p>
+<h2>Temporary playback</h2>
+<p>With continuous playback off, press NVDA+Alt+Shift+P for a 30-second preview. Choose Temporary playback duration in settings and activate Start temporary playback for 30 seconds, 15 minutes or one hour. Start uses your saved settings. Apply, OK or Stop ends the timer. NVDA+Alt+Shift+K reports status and time left. NVDA+Shift+F12 stops playback.</p>
 <h2>Choosing outputs</h2>
 <p>Follow NVDA tracks the output chosen by NVDA, including profile changes. Follow Windows default tracks the Windows multimedia output. One or Several selected outputs keep the named devices active. All active outputs uses every available output, up to 16. Each has an independent stream. A disconnected device is retried without stopping healthy outputs. All active outputs can use more power and play on speakers you are not using.</p>
 <p>Noise volume affects only Audio Keeper. Start low and increase gradually if needed. Zero sends silence, which may not keep hardware awake. Separate noise is generated for each exposed channel; a stereo device remains stereo.</p>
 <h2>Other options</h2>
 <p>Computer and display keep-awake requests are separate, off by default, and normally withheld on battery. Allow battery requests only if you accept the power use. Detailed logging adds activity records; ordinary errors are logged either way. Refresh output list rescans devices. Copy diagnostic summary copies technical status; Open log folder shows local logs.</p>
 <h2>Upgrade and troubleshooting</h2>
-<p>Open the 0.2.0 add-on file, accept replacement, and restart NVDA. Settings remain. If status says Waiting to recover, check the selected device. If a receiver exposes only stereo, configure its surround layout in Windows; the add-on cannot create missing channels. Playback stops when NVDA exits. To remove the add-on, disable it, remove it in NVDA's Add-on Store, and restart NVDA.</p>
+<p>Open the 0.3.0 add-on file, accept replacement, and restart NVDA. Settings remain. If status says Waiting to recover, check the selected device. If a receiver exposes only stereo, configure its surround layout in Windows; the add-on cannot create missing channels. Playback stops when NVDA exits. To remove the add-on, disable it, remove it in NVDA's Add-on Store, and restart NVDA.</p>
 <p>Logs contain device names, identifiers and errors; review them before sharing. No microphone or speech is recorded and nothing is uploaded. Tested with NVDA 2026.2 on Windows 11 and Realtek stereo. NVDA 2026.1 is the declared minimum; other hardware needs testing. See the <a href="https://github.com/AngelsClan/angel-audio-keeper">project</a> for test details.</p>
 <p>Copyright 2026 Angels Clan. GPL version 2 or later; see LICENSE.txt. Provided without warranty.</p>
 </body></html>

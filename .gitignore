@@ -8,6 +8,8 @@
 !/RELEASE-CHECKLIST.md
 !/RELEASE-NOTES.md
 !/build.py
+!/build_portable.py
+!/portable/
 !/addon/
 !/tests/
 !/tools/

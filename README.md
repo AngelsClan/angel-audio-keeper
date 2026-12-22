@@ -1,11 +1,27 @@
 # Angel Audio Keeper
 
-[Download 0.2.0](https://github.com/AngelsClan/angel-audio-keeper/releases/tag/v0.2.0) · [Report an issue](https://github.com/AngelsClan/angel-audio-keeper/issues)
+[Download 0.3.0](https://github.com/AngelsClan/angel-audio-keeper/releases/tag/v0.3.0) · [Report an issue](https://github.com/AngelsClan/angel-audio-keeper/issues)
 
 Angel Audio Keeper is an NVDA add-on that sends very quiet sound to an output device while NVDA runs. On hardware that sleeps between sounds, it may reduce wake delay or clipped speech. It does not change NVDA's voice, repair drivers, change Windows enhancements, or record speech. Fresh installs start disabled.
 
-This page describes the **0.2.0 public release** linked above. Experimental
+This page describes the **0.3.0 public release** linked above. Experimental
 application-audio ducking is not included in that download.
+
+## Choose the right download
+
+- **AngelAudioKeeper-0.3.0.nvda-addon** is the Windows edition for NVDA 2026.1 and later in the tested range. Use Preferences, Settings, Audio Keeper. The Windows edition offers named and multiple outputs, surround support and optional keep-awake requests.
+- **AngelAudioKeeper-0.3.0-Linda.nvda-addon** is for Linda on Linux with a PulseAudio-compatible output, including PipeWire Pulse. Install the PulseAudio client utilities that provide pacat. Open Tools, Angel Audio Keeper. This edition uses the default stereo playback route. Restart playback after changing outputs.
+- **AngelAudioKeeper-0.3.0-Classic-XP.zip** is a compatibility preview for NVDA 2012.1 and Python 2.7. Read INSTALL.txt and install the global plugin manually in a test profile. It uses the legacy waveOut API. Physical XP playback has not been verified. Keep legacy machines offline.
+
+Use only one edition. Each starts disabled on a new installation. A signal that keeps one device awake may be ineffective on another. Start at a low level. Stop if the signal is distracting.
+
+## Temporary playback
+
+Press **NVDA+Alt+Shift+P** for a 30-second preview when continuous playback is off. Press **NVDA+Alt+Shift+K** to hear status. **NVDA+Shift+F12** stops playback and disables continuous startup. Input gestures depend on the reader and local shortcut assignments.
+
+For a 15-minute or one-hour session, choose the timer in settings. On Windows, use Start temporary playback after applying your preferred output and level with continuous playback off. Apply, OK or Stop ends that temporary session. On Linda and classic NVDA, choose a duration and press OK. The saved continuous setting takes effect again when that timer ends. Leave continuous playback unchecked if you want playback to stop at expiry. Closing the screen reader ends any running timer.
+
+The following sections describe the Windows edition.
 
 ## Install and start
 
@@ -51,4 +67,4 @@ Audio Keeper makes no speech. The [Legacy Voice Bridge](https://github.com/Angel
 
 ## For contributors
 
-Run `python -m unittest discover -s tests -q`, `python tools/ui_smoke.py`, and `python build.py`. The build places the add-on and SHA-256 checksum in `dist/`. Source is [GPL-2.0-or-later](LICENSE). No proprietary voices are included.
+Run `python -m unittest discover -s tests -q`, `python tools/ui_smoke.py`, and `python build.py` plus `python build_portable.py`. The build places the add-on and SHA-256 checksum in `dist/`. Source is [GPL-2.0-or-later](LICENSE). No proprietary voices are included.

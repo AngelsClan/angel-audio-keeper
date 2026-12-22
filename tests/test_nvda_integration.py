@@ -99,7 +99,7 @@ class IntegrationTests(unittest.TestCase):
         panel.onAbout(None)
         self.ui.browseableMessage.assert_called_once_with(
             self.plugin_module.ABOUT_TEXT, title="About Angel Audio Keeper")
-        self.assertIn("0.2.0", self.plugin_module.ABOUT_TEXT)
+        self.assertIn("0.3.0", self.plugin_module.ABOUT_TEXT)
         self.assertIn("NVDA+Shift+F12", self.plugin_module.ABOUT_TEXT)
         self.constructor.assert_not_called()
 
@@ -124,6 +124,28 @@ class IntegrationTests(unittest.TestCase):
         self.plugin.disable()
         self.assertFalse(self.plugin.store.data["enabled"])
         self.assertEqual(self.conf.saved, 0)
+
+    def test_preview_expires_without_saving(self):
+        self.plugin = self.plugin_module.GlobalPlugin()
+        with patch.object(self.plugin_module.wx, "CallLater", create=True) as call:
+            self.plugin.temporary(30)
+            self.assertTrue(self.fake.update.call_args.args[0].enabled)
+            self.assertFalse(self.plugin.store.data["enabled"])
+            self.assertEqual(call.call_args.args[0], 30000)
+            call.call_args.args[1]()
+            self.assertFalse(self.fake.update.call_args.args[0].enabled)
+
+    def test_old_timer_and_stop(self):
+        self.plugin = self.plugin_module.GlobalPlugin()
+        with patch.object(self.plugin_module.wx, "CallLater", create=True) as call:
+            self.plugin.temporary(900)
+            old = call.call_args.args[1]
+            self.plugin.temporary(3600)
+            old()
+            self.assertTrue(self.fake.update.call_args.args[0].enabled)
+            self.plugin.script_stop(None)
+            call.call_args.args[1]()
+            self.assertFalse(self.fake.update.call_args.args[0].enabled)
 
     def test_stop_persists(self):
         self.plugin = self.plugin_module.GlobalPlugin()

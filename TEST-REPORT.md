@@ -1,5 +1,13 @@
 # Angel Audio Keeper test evidence
 
+## Version 0.3.0
+
+All 68 automated tests passed. Coverage includes timers, shutdown, selection, settings, format conversion, quiet signal generation and failure handling. Packaging checks compiled the Python files and compared the uncompressed contents to the source.
+
+The Windows package loaded in NVDA 2026.2 and the add-on startup log and all eight packaged files were verified after restart. The Linda 2026.3.1 package opened a playback stream on a disposable test output. The timed preview expired automatically. An additional preview stopped with the emergency shortcut. A fresh profile started disabled.
+
+The classic ZIP imported and played test blocks through a simulated NVDA WavePlayer using a Python 2.7-compatible interpreter. No physical Windows XP audio, native XP settings dialog, or hardware wake-delay improvement has been verified. See portable/INSTALL.txt before testing.
+
 ## Version 0.2.0 — September 23, 2026
 
 This release adds five output modes: follow NVDA's configured output, follow

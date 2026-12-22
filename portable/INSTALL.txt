@@ -1,0 +1,8 @@
+Angel Audio Keeper 0.3.0 - Classic XP compatibility preview
+
+Designed for NVDA 2012.1 with Python 2.7 on Windows XP. This is a manual global plugin, not a modern add-on installer. The classic backend uses NVDA's waveOut player on the default device. No WASAPI, mixing, multiple output selection or system power management. Hardware playback on XP has not been verified. Use an offline test system and keep an alternative speech method available.
+
+Back up the NVDA configuration. With NVDA closed, copy the angelAudioKeeper folder under globalPlugins into the active configuration's globalPlugins folder, typically %APPDATA%\nvda\globalPlugins. Do not copy the other editions alongside it. Restart NVDA. Fresh installations start off.
+Open Tools, Angel Audio Keeper. Level 5 is the initial quiet setting. Choose continuous playback or a timer of 30 seconds, 15 minutes or 60 minutes. Timers return to the saved preference.
+NVDA+Alt+Shift+P starts the preview. NVDA+Alt+Shift+K reports status. NVDA+Shift+F12 stops and disables automatic playback.
+Stop if sound is unwanted. Check the NVDA log for Audio Keeper errors. Enable debug logging for playback counters. To remove, exit NVDA, remove only globalPlugins\angelAudioKeeper and restart NVDA. Optional settings files angelAudioKeeper.enabled and angelAudioKeeper.level sit in the configuration directory. Keep XP offline.

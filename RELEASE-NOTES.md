@@ -1,44 +1,15 @@
-# Angel Audio Keeper 0.1.0
+# Angel Audio Keeper 0.3.0
 
-Initial public pre-release from Angels Clan, licensed under GPL-2.0-or-later.
+Choose the package for your screen reader.
 
-Keeps one selected audio output active with quiet continuous noise independently
-of NVDA speech. Intended to help reduce device wake delays and clipped speech on
-affected hardware, without changing microphone, speech or Windows master volume.
+- **NVDA for Windows** – AngelAudioKeeper-0.3.0.nvda-addon. The Windows edition retains output selection and adds a 30-second preview, 15-minute and one-hour timers, and a shortcut that reports status and remaining time.
+- **Linda for Linux** – AngelAudioKeeper-0.3.0-Linda.nvda-addon. A default-output stereo edition for PulseAudio-compatible systems, including PipeWire Pulse. Requires pacat. Open Tools → Angel Audio Keeper.
+- **Classic XP preview** – AngelAudioKeeper-0.3.0-Classic-XP.zip. A separate global plugin for NVDA 2012.1 and Python 2.7. Follow INSTALL.txt. Tested with a simulated audio device. Playback on Windows XP has not been verified.
 
-## Included
+## Quick controls
 
-- Accessible NVDA settings and About information.
-- Default or named audio output selection and adjustable quiet noise volume.
-- Independent noise on all channels exposed by that output, including HDMI
-  surround when Windows and the receiver are configured for it.
-- Optional, separate computer/display keep-awake requests with battery control.
-- Bounded local diagnostic logs, copied summaries and recovery on device failure.
-- Persistent global settings and emergency stop: NVDA+Shift+F12.
-- No microphone capture, network access or automatic uploads.
+- NVDA+Alt+Shift+P starts a 30-second preview when continuous playback is disabled.
+- NVDA+Alt+Shift+K reports status.
+- NVDA+Shift+F12 stops the signal and disables automatic playback.
 
-## Install
-
-Download **AngelAudioKeeper-0.1.0.nvda-addon** below, open it, accept installation
-or replacement, and restart NVDA when prompted. Do not uninstall an older test
-build first: settings and logs are retained. Fresh installs start disabled.
-Open NVDA Preferences > Settings > Audio Keeper; select an output, start at volume
-5, enable continuous audio, then Apply. The checksum file is provided below.
-
-This final package retains version 0.1.0 from the privately tested builds and adds
-the completed help, About information, license and official project links.
-Once published, later changes will use a new version instead of replacing this one.
-
-## Tested scope
-
-40 automated tests and a real-wx settings check passed. A three-minute native
-Windows render test completed with zero empty refills or recoveries. Installed
-playback was verified on NVDA 2026.2, Windows 11 and Realtek stereo.
-
-Surround signals/layouts are software-tested, not an acoustic test of a physical
-HDMI receiver. Hardware idle behavior varies; this is not a guaranteed cure for HP
-enhancements or every sound device. NVDA 2026.1 is the declared minimum, not a
-separate hardware-qualified version. Initial UI/help language is English.
-Please report device-specific results. See README and TEST-REPORT for details.
-
-This GitHub release is not an NVDA Add-on Store listing.
+Fresh installations start disabled. Start with a low level and stop if you hear unwanted noise. Timers end when the screen reader exits. Effectiveness depends on the device and driver. The add-on generates a quiet signal locally, with no microphone recording. Use the matching SHA-256 file to verify each download.
